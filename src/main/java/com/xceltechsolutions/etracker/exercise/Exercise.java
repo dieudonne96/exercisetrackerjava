@@ -5,10 +5,11 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.PositiveOrZero;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public record Exercise(
         @Id
-        Integer id,
+        UUID id,
         @NotEmpty
         String nameOfExercise,
         String description,

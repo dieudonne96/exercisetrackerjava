@@ -4,8 +4,11 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 //
 @RestController
@@ -26,7 +29,7 @@ public class ExerciseController {
 
     // get exercise by id
     @GetMapping("/{id}")
-    public ResponseEntity<Exercise> getSingleExercise(@PathVariable Integer id) {
+    public ResponseEntity<Exercise> getSingleExercise(@PathVariable UUID id) {
         Exercise exercise = exerciseRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Exercise " + id + " not found"));
         return new ResponseEntity<>(exercise, HttpStatus.OK);
@@ -34,15 +37,19 @@ public class ExerciseController {
 
     // create an exercise
     @PostMapping
-    public ResponseEntity<Void> createExercise(@Valid @RequestBody Exercise exercise) {
-        exerciseRepository.createExercise(exercise);
-        return new ResponseEntity<>(HttpStatus.CREATED);
+    public ResponseEntity<Exercise> createExercise(@Valid @RequestBody Exercise exercise) {
+        Exercise created = exerciseRepository.createExercise(exercise);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(created.id())
+                .toUri();
+        return ResponseEntity.created(location).body(created); // 201 + Location: /api/v1/exercises/{id}
     }
 
     // update an exercise
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PutMapping("/{id}")
-    public ResponseEntity<Void> modifyExercise(@RequestBody Exercise exercise, @PathVariable("id") Integer id) {
+    public ResponseEntity<Void> modifyExercise(@RequestBody Exercise exercise, @PathVariable("id") UUID id) {
         exerciseRepository.updateExercise(exercise, id);
         return ResponseEntity.noContent().build(); // 204 No Content for successful update
     }
@@ -50,7 +57,7 @@ public class ExerciseController {
     // delete an exercise by id
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/{id}")
-    public void deleteExercise(@PathVariable Integer id) {
+    public void deleteExercise(@PathVariable UUID id) {
         exerciseRepository.deleteById(id);
     }
 

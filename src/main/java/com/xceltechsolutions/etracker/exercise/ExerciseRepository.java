@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public class ExerciseRepository {
@@ -26,7 +27,7 @@ public class ExerciseRepository {
     }
 
     // READ SINGLE
-    public Optional<Exercise> findById(Integer id) {
+    public Optional<Exercise> findById(UUID id) {
         return jdbcClient.sql("SELECT id, nameOfExercise, description, duration, numberOfSets, numberOfReps, timeCreated, timeUpdated FROM exercise WHERE id = :id")
                 .param("id", id)
                 .query(Exercise.class)
@@ -34,13 +35,14 @@ public class ExerciseRepository {
     }
 
     // CREATE
-    // The database assigns the id (SERIAL), so any id in the request is ignored.
-    // Missing timestamps default to now.
-    public void createExercise(Exercise exercise) {
+    // The database assigns the id (gen_random_uuid()), so any id in the request is ignored.
+    // Missing timestamps default to now. Returns the saved row, including its new id.
+    public Exercise createExercise(Exercise exercise) {
         LocalDateTime now = LocalDateTime.now();
-        jdbcClient
+        return jdbcClient
                 .sql("INSERT INTO exercise(nameOfExercise, description, duration, numberOfSets, numberOfReps, timeCreated, timeUpdated) " +
-                        "VALUES(:nameOfExercise, :description, :duration, :numberOfSets, :numberOfReps, :timeCreated, :timeUpdated)")
+                        "VALUES(:nameOfExercise, :description, :duration, :numberOfSets, :numberOfReps, :timeCreated, :timeUpdated) " +
+                        "RETURNING id, nameOfExercise, description, duration, numberOfSets, numberOfReps, timeCreated, timeUpdated")
                 .param("nameOfExercise", exercise.nameOfExercise())
                 .param("description", exercise.description())
                 .param("duration", exercise.duration())
@@ -48,12 +50,13 @@ public class ExerciseRepository {
                 .param("numberOfReps", exercise.numberOfReps())
                 .param("timeCreated", exercise.timeCreated() != null ? exercise.timeCreated() : now)
                 .param("timeUpdated", exercise.timeUpdated() != null ? exercise.timeUpdated() : now)
-                .update();
+                .query(Exercise.class)
+                .single();
     }
 
     // UPDATE EXERCISE
     // A missing timeCreated keeps the stored value; a missing timeUpdated defaults to now.
-    public void updateExercise(Exercise exercise, Integer id) {
+    public void updateExercise(Exercise exercise, UUID id) {
         var updated = jdbcClient.sql("UPDATE exercise SET nameOfExercise = :nameOfExercise, description = :description, " +
                         "duration = :duration, numberOfSets = :numberOfSets, numberOfReps = :numberOfReps, " +
                         "timeCreated = COALESCE(:timeCreated, timeCreated), timeUpdated = :timeUpdated WHERE id = :id")
@@ -73,7 +76,7 @@ public class ExerciseRepository {
     }
 
     // DELETE SINGLE EXERCISE
-    public void deleteById(Integer id) {
+    public void deleteById(UUID id) {
         var updated = jdbcClient.sql("DELETE FROM exercise WHERE id = :id")
                 .param("id", id)
                 .update();

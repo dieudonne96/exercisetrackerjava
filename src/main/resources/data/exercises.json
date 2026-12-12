@@ -1,7 +1,6 @@
 {
   "exercises": [
     {
-      "id": 1,
       "nameOfExercise": "Sit Ups",
       "description": "Core strengthening exercise",
       "duration": "30 minutes",
@@ -11,7 +10,6 @@
       "timeUpdated": "2024-09-08T19:01:33.730409"
     },
     {
-      "id": 2,
       "nameOfExercise": "Push Ups",
       "description": "Upper body exercise",
       "duration": "20 minutes",
@@ -21,7 +19,6 @@
       "timeUpdated": "2024-09-08T09:15:45.123456"
     },
     {
-      "id": 3,
       "nameOfExercise": "Jumping Jacks",
       "description": "Cardio exercise",
       "duration": "15 minutes",
@@ -31,7 +28,6 @@
       "timeUpdated": "2024-09-08T11:00:00.987654"
     },
     {
-      "id": 4,
       "nameOfExercise": "Plank",
       "description": "Core stability exercise",
       "duration": "10 minutes",
@@ -41,7 +37,6 @@
       "timeUpdated": "2024-09-08T14:45:33.123000"
     },
     {
-      "id": 5,
       "nameOfExercise": "Squats",
       "description": "Lower body exercise",
       "duration": "25 minutes",
@@ -51,7 +46,6 @@
       "timeUpdated": "2024-09-08T08:30:20.654321"
     },
     {
-      "id": 6,
       "nameOfExercise": "Lunges",
       "description": "Leg strengthening exercise",
       "duration": "20 minutes",
@@ -61,7 +55,6 @@
       "timeUpdated": "2024-09-08T10:20:10.765432"
     },
     {
-      "id": 7,
       "nameOfExercise": "Mountain Climbers",
       "description": "Full-body exercise",
       "duration": "15 minutes",
@@ -71,7 +64,6 @@
       "timeUpdated": "2024-09-08T16:25:14.321456"
     },
     {
-      "id": 8,
       "nameOfExercise": "Burpees",
       "description": "High-intensity full-body exercise",
       "duration": "10 minutes",
@@ -81,7 +73,6 @@
       "timeUpdated": "2024-09-08T17:50:50.789012"
     },
     {
-      "id": 9,
       "nameOfExercise": "Pull Ups",
       "description": "Back and arms exercise",
       "duration": "15 minutes",
@@ -91,7 +82,6 @@
       "timeUpdated": "2024-09-08T13:40:23.456789"
     },
     {
-      "id": 10,
       "nameOfExercise": "Bicep Curls",
       "description": "Arm strengthening exercise",
       "duration": "20 minutes",
