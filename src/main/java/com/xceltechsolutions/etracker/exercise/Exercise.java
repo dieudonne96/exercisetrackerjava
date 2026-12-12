@@ -13,7 +13,6 @@ public record Exercise(
         @NotEmpty
         String nameOfExercise,
         String description,
-        @NotEmpty
         String duration,
         @PositiveOrZero
         Integer numberOfSets,
