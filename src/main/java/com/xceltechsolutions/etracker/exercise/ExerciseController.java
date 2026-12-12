@@ -6,7 +6,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 //
 @RestController
@@ -27,8 +26,10 @@ public class ExerciseController {
 
     // get exercise by id
     @GetMapping("/{id}")
-    public ResponseEntity<Optional<Exercise>> getSingleExercise(@PathVariable Integer id) {
-        return new ResponseEntity<Optional<Exercise>>(exerciseRepository.findById(id), HttpStatus.OK);
+    public ResponseEntity<Exercise> getSingleExercise(@PathVariable Integer id) {
+        Exercise exercise = exerciseRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Exercise " + id + " not found"));
+        return new ResponseEntity<>(exercise, HttpStatus.OK);
     }
 
     // create an exercise
@@ -40,7 +41,7 @@ public class ExerciseController {
 
     // update an exercise
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PutMapping("/exercise/{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<Void> modifyExercise(@RequestBody Exercise exercise, @PathVariable("id") Integer id) {
         exerciseRepository.updateExercise(exercise, id);
         return ResponseEntity.noContent().build(); // 204 No Content for successful update

@@ -4,8 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
-import org.springframework.util.Assert;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,22 +34,42 @@ public class ExerciseRepository {
     }
 
     // CREATE
+    // The database assigns the id (SERIAL), so any id in the request is ignored.
+    // Missing timestamps default to now.
     public void createExercise(Exercise exercise) {
-        var newExercise = jdbcClient
-                .sql("INSERT INTO exercise(id, nameOfExercise, description, duration, numberOfSets, numberOfReps, timeCreated, timeUpdated) VALUES(?,?,?,?,?,?,?,?)")
-                .params(List.of(exercise.id(), exercise.nameOfExercise(), exercise.description(), exercise.duration(), exercise.numberOfSets(), exercise.numberOfReps(), exercise.timeCreated(), exercise.timeUpdated()))
+        LocalDateTime now = LocalDateTime.now();
+        jdbcClient
+                .sql("INSERT INTO exercise(nameOfExercise, description, duration, numberOfSets, numberOfReps, timeCreated, timeUpdated) " +
+                        "VALUES(:nameOfExercise, :description, :duration, :numberOfSets, :numberOfReps, :timeCreated, :timeUpdated)")
+                .param("nameOfExercise", exercise.nameOfExercise())
+                .param("description", exercise.description())
+                .param("duration", exercise.duration())
+                .param("numberOfSets", exercise.numberOfSets())
+                .param("numberOfReps", exercise.numberOfReps())
+                .param("timeCreated", exercise.timeCreated() != null ? exercise.timeCreated() : now)
+                .param("timeUpdated", exercise.timeUpdated() != null ? exercise.timeUpdated() : now)
                 .update();
-
-        Assert.state(newExercise == 1, "Failed to create exercise " + exercise.nameOfExercise());
     }
 
     // UPDATE EXERCISE
+    // A missing timeCreated keeps the stored value; a missing timeUpdated defaults to now.
     public void updateExercise(Exercise exercise, Integer id) {
-        var updated = jdbcClient.sql("UPDATE exercise SET nameOfExercise = ?, description =?, duration=?, numberOfSets=?, numberOfReps=?, timeCreated=?, timeUpdated=? WHERE id =?")
-                .params(List.of(exercise.nameOfExercise(), exercise.description(), exercise.duration(), exercise.numberOfSets(), exercise.numberOfReps(), exercise.timeCreated(), exercise.timeUpdated(), id))
+        var updated = jdbcClient.sql("UPDATE exercise SET nameOfExercise = :nameOfExercise, description = :description, " +
+                        "duration = :duration, numberOfSets = :numberOfSets, numberOfReps = :numberOfReps, " +
+                        "timeCreated = COALESCE(:timeCreated, timeCreated), timeUpdated = :timeUpdated WHERE id = :id")
+                .param("nameOfExercise", exercise.nameOfExercise())
+                .param("description", exercise.description())
+                .param("duration", exercise.duration())
+                .param("numberOfSets", exercise.numberOfSets())
+                .param("numberOfReps", exercise.numberOfReps())
+                .param("timeCreated", exercise.timeCreated())
+                .param("timeUpdated", exercise.timeUpdated() != null ? exercise.timeUpdated() : LocalDateTime.now())
+                .param("id", id)
                 .update();
 
-        Assert.state(updated == 1, "Failed to update exercise " + exercise.nameOfExercise());
+        if (updated == 0) {
+            throw new ResourceNotFoundException("Exercise " + id + " not found");
+        }
     }
 
     // DELETE SINGLE EXERCISE
@@ -58,7 +78,9 @@ public class ExerciseRepository {
                 .param("id", id)
                 .update();
 
-        Assert.state(updated == 1, "Failed to delete exercise " + id);
+        if (updated == 0) {
+            throw new ResourceNotFoundException("Exercise " + id + " not found");
+        }
     }
 
     //    // DELETE ALL EXERCISES
@@ -68,9 +90,8 @@ public class ExerciseRepository {
 
     public int countExercise() {
         return jdbcClient.sql("SELECT COUNT(*) FROM exercise")
-                .query()
-                .listOfRows()
-                .size();
+                .query(Integer.class)
+                .single();
     }
 
     public void saveAll(List<Exercise> exercises) {
